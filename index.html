@@ -11,7 +11,6 @@
       --text: #1f2937;
       --muted: #6b7280;
       --accent: #2563eb;
-      --accent-soft: #eff6ff;
       --border: #d1d5db;
       --ok: #059669;
       --warn: #d97706;
@@ -96,6 +95,12 @@
     .audio-box audio {
       width: 100%;
       margin-top: 6px;
+    }
+    .audio-err {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: var(--err);
+      word-break: break-all;
     }
     .rating-item {
       border: 1px solid var(--border);
@@ -227,12 +232,12 @@
         <div class="audio-box">
           <strong>参照音源（正解ステム）</strong>
           <audio id="ref-audio" controls preload="metadata"></audio>
-          <div class="muted">再生回数: <span id="ref-play-count">0</span></div>
+          <div id="ref-audio-err" class="audio-err hidden"></div>
         </div>
         <div class="audio-box">
           <strong>評価対象音源</strong>
           <audio id="target-audio" controls preload="metadata"></audio>
-          <div class="muted">再生回数: <span id="play-count">0</span></div>
+          <div id="target-audio-err" class="audio-err hidden"></div>
         </div>
       </div>
 
@@ -276,6 +281,9 @@
     // GAS ウェブアプリの /exec URL に書き換えてください
     const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzPS5ubKS35EkWQDkt-sIiLm6imd8LDKH6iEdAZEeFCP5yNB42AyLTGKlqchQfu8W3Wpg/exec";
 
+    // リポジトリ内の実際の音源フォルダに合わせて変更してください
+    const AUDIO_BASE_DIR = "./audio";
+
     const METRICS = [
       "score_distortion",
       "score_interference",
@@ -291,22 +299,39 @@
       { key: "cello", label: "チェロ (Cello)" }
     ];
 
-    const MODELS = ["Demucs", "Conv-TasNet", "Mel-Band RoFormer"];
+    const MODELS = [
+      { name: "Demucs", slug: "demucs" },
+      { name: "Conv-TasNet", slug: "convtasnet" },
+      { name: "Mel-Band RoFormer", slug: "melbandroformer" }
+    ];
+
     const MODES = ["5stem", "2stem"];
 
-    // 実際の音声ファイル配置に合わせてパスを調整してください
+    // 実際のファイル命名規則に合わせて buildAudioUrls を調整してください
+    function buildAudioUrls(instKey, mode, modelSlug) {
+      const encodedBase = AUDIO_BASE_DIR.replace(/\/+$/, "");
+      return {
+        refUrl: `${encodedBase}/ref_${instKey}.wav`,
+        targetCandidates: [
+          `${encodedBase}/${mode}_${modelSlug}_${instKey}.wav`,
+          `${encodedBase}/${mode}_${instKey}_${modelSlug}.wav`,
+          `${encodedBase}/${instKey}_${mode}_${modelSlug}.wav`
+        ]
+      };
+    }
+
     const SAMPLES = [];
     for (const inst of INSTRUMENTS) {
       for (const mode of MODES) {
         for (const model of MODELS) {
-          const modelSlug = model.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          const urls = buildAudioUrls(inst.key, mode, model.slug);
           SAMPLES.push({
-            id: `${inst.key}_${mode}_${modelSlug}`,
+            id: `${inst.key}_${mode}_${model.slug}`,
             instrument: inst.label,
-            model,
+            model: model.name,
             sep_mode: mode,
-            refUrl: `audio/ref_${inst.key}.wav`,
-            targetUrl: `audio/${mode}_${modelSlug}_${inst.key}.wav`
+            refUrl: urls.refUrl,
+            targetCandidates: urls.targetCandidates
           });
         }
       }
@@ -327,6 +352,8 @@
     const evalStatus = document.getElementById("eval-status");
     const refAudio = document.getElementById("ref-audio");
     const targetAudio = document.getElementById("target-audio");
+    const refAudioErr = document.getElementById("ref-audio-err");
+    const targetAudioErr = document.getElementById("target-audio-err");
 
     function shuffle(arr) {
       const copy = arr.slice();
@@ -335,6 +362,33 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    function setAudioWithFallback(audioEl, errEl, candidates) {
+      errEl.classList.add("hidden");
+      errEl.textContent = "";
+
+      const list = Array.isArray(candidates) ? candidates : [candidates];
+      let idx = 0;
+
+      function tryNext() {
+        if (idx >= list.length) {
+          errEl.textContent = `読み込み失敗: ${list.join(" / ")}`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+        const url = encodeURI(list[idx]);
+        idx += 1;
+        audioEl.dataset.candidateIndex = String(idx - 1);
+        audioEl.src = url;
+        audioEl.load();
+      }
+
+      audioEl.onerror = () => {
+        tryNext();
+      };
+
+      tryNext();
     }
 
     function renderRatingButtons() {
@@ -430,10 +484,10 @@
       document.getElementById("sample-meta").textContent =
         `${sample.instrument} / ${sample.sep_mode} / ${sample.model}`;
 
-      refAudio.src = sample.refUrl;
-      targetAudio.src = sample.targetUrl;
-      document.getElementById("ref-play-count").textContent = String(refPlayCounts[sample.id] || 0);
-      document.getElementById("play-count").textContent = String(playCounts[sample.id] || 0);
+      refAudio.pause();
+      targetAudio.pause();
+      setAudioWithFallback(refAudio, refAudioErr, [sample.refUrl]);
+      setAudioWithFallback(targetAudio, targetAudioErr, sample.targetCandidates);
 
       const saved = ratingsBySampleId[sample.id] || {};
       METRICS.forEach(metric => {
@@ -528,7 +582,6 @@
       const sample = orderList[currentIdx];
       if (!sample) return;
       refPlayCounts[sample.id] = (refPlayCounts[sample.id] || 0) + 1;
-      document.getElementById("ref-play-count").textContent = String(refPlayCounts[sample.id]);
       saveLocalProgress();
     });
 
@@ -536,7 +589,6 @@
       const sample = orderList[currentIdx];
       if (!sample) return;
       playCounts[sample.id] = (playCounts[sample.id] || 0) + 1;
-      document.getElementById("play-count").textContent = String(playCounts[sample.id]);
       saveLocalProgress();
     });
 
