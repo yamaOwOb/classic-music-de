@@ -3,94 +3,97 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>クラシック楽器 音源分離 評価アプリ</title>
+  <title>クラシック音源分離 主観評価実験（4項目×7段階・全30問）</title>
   <style>
     :root {
-      --bg: #f5f6f8;
+      --bg: #f8fafc;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --accent: #2563eb;
-      --border: #d1d5db;
-      --ok: #059669;
-      --warn: #d97706;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e2e8f0;
+      --accent-bg: #eff6ff;
+      --ref-bg: #ecfdf5;
+      --ref-border: #a7f3d0;
+      --success: #059669;
+      --warn: #b45309;
       --err: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
     }
     .container {
-      max-width: 880px;
-      margin: 24px auto;
-      padding: 0 16px 48px;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
     }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    h1 { font-size: 1.35rem; margin: 0 0 6px; }
-    h2 { font-size: 1.05rem; margin: 0 0 12px; }
-    .muted { color: var(--muted); font-size: 0.9rem; }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-    label.field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 0.9rem;
+    h1 { font-size: 1.35rem; margin: 0 0 12px; }
+    h2 { font-size: 1.15rem; margin: 0 0 10px; }
+    p { margin: 0 0 14px; }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
       font-weight: 600;
+      background: var(--accent-bg);
+      color: var(--primary);
+      margin-bottom: 10px;
     }
-    input[type="text"], select {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-    .progress-row {
+    .progress-wrap { margin-bottom: 18px; }
+    .progress-meta {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-      font-size: 0.92rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
     .progress-bar {
       width: 100%;
-      height: 10px;
-      background: #e5e7eb;
+      height: 8px;
+      background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
+      background: var(--primary);
       width: 0%;
-      background: var(--accent);
-      transition: width 0.2s ease;
+      transition: width 0.25s ease;
     }
-    .audio-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-      margin-top: 10px;
+    .field { margin-bottom: 16px; }
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    input[type="text"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fff;
     }
     .audio-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #fafafa;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
     }
     .audio-box audio {
       width: 100%;
@@ -102,466 +105,496 @@
       color: var(--err);
       word-break: break-all;
     }
-    .rating-item {
-      border: 1px solid var(--border);
+    .ref-box {
+      margin-top: 14px;
+      padding: 12px;
       border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 12px;
-      background: #fff;
+      background: var(--ref-bg);
+      border: 1px solid var(--ref-border);
     }
-    .rating-title {
-      font-weight: 700;
+    .ref-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #065f46;
       margin-bottom: 4px;
     }
-    .rating-scale {
+    .metric-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .metric-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+    .metric-scale {
       display: flex;
       justify-content: space-between;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .rating-buttons {
+    .score-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
     }
-    .rating-buttons input[type="radio"] {
-      display: none;
-    }
-    .rating-buttons label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 0;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 700;
-      user-select: none;
-      background: #fff;
-    }
-    .rating-buttons input[type="radio"]:checked + label {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    button {
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    .score-btn {
+      padding: 11px 2px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
       background: #fff;
       color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      user-select: none;
+    }
+    .score-btn:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+    .score-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+      transition: background 0.15s, opacity 0.15s;
     }
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
-    .status {
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      flex: 1;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .note {
+      font-size: 0.86rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border-left: 3px solid #94a3b8;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin: 14px 0;
+    }
+    .hidden { display: none; }
+    .status-msg {
       margin-top: 12px;
       font-size: 0.92rem;
       font-weight: 600;
     }
-    .status.ok { color: var(--ok); }
-    .status.warn { color: var(--warn); }
-    .status.err { color: var(--err); }
-    .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card">
-      <h1>クラシック楽器 音源分離 評価アンケート</h1>
-      <div class="muted">
-        各音源を再生し、4項目を <strong>1（非常に悪い）〜 7（非常に良い）</strong> で評価してください。
-      </div>
-    </div>
+    <!-- 1. 開始画面 -->
+    <section id="screen-intro" class="card">
+      <span class="badge">聴取実験（全30問・4項目×7段階評価）</span>
+      <h1>クラシック楽器の音源分離 主観評価（全30問）</h1>
+      <p>
+        分離された各音声（WAV）を聴き、4項目をそれぞれ
+        <strong>1（非常に悪い）〜 7（非常に良い）</strong> で評価してください。
+        すべての問題で<strong>「正解の音声」</strong>をいつでも再生できます。
+      </p>
 
-    <div class="card" id="setup-card">
-      <h2>参加者情報</h2>
-      <div class="grid-3">
-        <label class="field">
-          学籍番号（例: P01）
-          <input type="text" id="participant-id" placeholder="P01" />
-        </label>
-        <label class="field">
-          再生機器
-          <select id="device-type">
-            <option value="headphones">ヘッドホン</option>
-            <option value="earphones">イヤホン</option>
-            <option value="speaker">スピーカー</option>
-          </select>
-        </label>
-        <label class="field">
-          視聴環境
-          <select id="env-type">
-            <option value="quiet_room">静かな室内</option>
-            <option value="moderate_noise">やや騒音あり</option>
-            <option value="other">その他</option>
-          </select>
-        </label>
-      </div>
-      <div class="actions">
-        <button class="primary" id="start-btn" type="button">評価を開始する</button>
-      </div>
-      <div class="status" id="setup-status"></div>
-    </div>
-
-    <div class="card hidden" id="eval-card">
-      <div class="progress-row">
-        <span id="progress-text">0 / 0</span>
-        <span id="sample-meta" class="muted"></span>
-      </div>
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
+      <div class="note">
+        ・全30問を続けて評価します（モデル名は非表示）。<br />
+        ・出題楽器は「ピアノ → ヴィオラ → ヴァイオリン1 → ヴァイオリン2 → チェロ」の順です。
       </div>
 
-      <div class="audio-grid">
-        <div class="audio-box">
-          <strong>参照音源（正解ステム）</strong>
+      <div class="field">
+        <label class="field-label" for="participant-id">学生番号（任意）</label>
+        <input type="text" id="participant-id" placeholder="例：user01（未入力なら自動IDを割り当てます）" />
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="device-select">使用している再生機器</label>
+        <select id="device-select">
+          <option value="earphone">イヤホン（有線 / ワイヤレス）</option>
+          <option value="headphone">ヘッドホン</option>
+          <option value="speaker">PC・スマホのスピーカー</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="env-select">周囲の環境</label>
+        <select id="env-select">
+          <option value="quiet">静かな室内</option>
+          <option value="moderate">少し生活音がある場所</option>
+          <option value="noisy">騒がしい場所</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-start">評価を開始する（全30問）</button>
+      </div>
+    </section>
+
+    <!-- 2. 評価画面 -->
+    <section id="screen-trial" class="card hidden">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="stage-label">主観評価（全30問）</span>
+          <span id="progress-text">1 / 30</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <span id="trial-badge" class="badge">問題 1</span>
+      <h2 id="trial-title">対象楽器：ピアノ (Piano)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        分離音声を聴き、4項目すべてを 1（非常に悪い）〜 7（非常に良い）で選んでください。
+      </p>
+
+      <div class="audio-box">
+        <strong>評価対象の分離音声</strong>
+        <audio id="target-audio" controls preload="auto"></audio>
+        <div id="target-audio-err" class="audio-err hidden"></div>
+
+        <div id="ref-container" class="ref-box">
+          <div class="ref-label">正解の音声</div>
           <audio id="ref-audio" controls preload="metadata"></audio>
           <div id="ref-audio-err" class="audio-err hidden"></div>
         </div>
-        <div class="audio-box">
-          <strong>評価対象音源</strong>
-          <audio id="target-audio" controls preload="metadata"></audio>
-          <div id="target-audio-err" class="audio-err hidden"></div>
-        </div>
       </div>
 
-      <div id="rating-form" style="margin-top: 16px;">
-        <div class="rating-item" data-metric="score_distortion">
-          <div class="rating-title">1. 音の歪み、バリバリ感</div>
-          <div class="rating-scale"><span>1: 非常に悪い</span><span>7: 非常に良い</span></div>
-          <div class="rating-buttons" role="radiogroup" aria-label="1. 音の歪み、バリバリ感"></div>
-        </div>
+      <div id="metrics-container"></div>
 
-        <div class="rating-item" data-metric="score_interference">
-          <div class="rating-title">2. 他の楽器の混入の少なさ</div>
-          <div class="rating-scale"><span>1: 非常に悪い</span><span>7: 非常に良い</span></div>
-          <div class="rating-buttons" role="radiogroup" aria-label="2. 他の楽器の混入の少なさ"></div>
-        </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="btn-prev">前の問題へ</button>
+        <button class="btn-primary" id="btn-next" disabled>次へ進む</button>
+      </div>
+    </section>
 
-        <div class="rating-item" data-metric="score_preservation">
-          <div class="rating-title">3. 対象の楽器の残り具合、音量の大きさ</div>
-          <div class="rating-scale"><span>1: 非常に悪い</span><span>7: 非常に良い</span></div>
-          <div class="rating-buttons" role="radiogroup" aria-label="3. 対象の楽器の残り具合、音量の大きさ"></div>
-        </div>
+    <!-- 3. 完了・送信画面 -->
+    <section id="screen-done" class="card hidden">
+      <span class="badge">実験終了</span>
+      <h2>全30問の評価が完了しました</h2>
+      <p>ご協力ありがとうございました。下のボタンから回答データを送信してください。</p>
 
-        <div class="rating-item" data-metric="score_overall">
-          <div class="rating-title">4. 総合的な分離品質</div>
-          <div class="rating-scale"><span>1: 非常に悪い</span><span>7: 非常に良い</span></div>
-          <div class="rating-buttons" role="radiogroup" aria-label="4. 総合的な分離品質"></div>
-        </div>
+      <div class="btn-row" style="margin-top: 16px;">
+        <button class="btn-primary" id="btn-submit">評価データを送信する</button>
+        <button class="btn-success" id="btn-download-csv">CSVをダウンロード（控え）</button>
       </div>
 
-      <div class="actions">
-        <button id="prev-btn" type="button">前へ</button>
-        <button class="primary" id="next-btn" type="button">次へ</button>
-        <button class="primary" id="submit-btn" type="button">送信する（全件完了後）</button>
-        <button id="csv-btn" type="button">CSVをダウンロード</button>
-      </div>
-      <div class="status" id="eval-status"></div>
-    </div>
+      <div id="submit-status" class="status-msg"></div>
+    </section>
   </div>
 
   <script>
-    // GAS ウェブアプリの /exec URL に書き換えてください
+    // =========================================================================
+    // 1. 設定エリア（GAS の /exec URL を設定してください）
+    // =========================================================================
     const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzPS5ubKS35EkWQDkt-sIiLm6imd8LDKH6iEdAZEeFCP5yNB42AyLTGKlqchQfu8W3Wpg/exec";
+    const SHOW_REFERENCE_AUDIO = true;
+    const SHUFFLE_TRIALS = false;
 
-    // リポジトリ内の実際の音源フォルダに合わせて変更してください
-    const AUDIO_BASE_DIR = "./audio";
+    const SCORES = [1, 2, 3, 4, 5, 6, 7];
 
     const METRICS = [
-      "score_distortion",
-      "score_interference",
-      "score_preservation",
-      "score_overall"
+      { key: "score_distortion", label: "1. 音の歪み、バリバリ感" },
+      { key: "score_interference", label: "2. 他の楽器の混入の少なさ" },
+      { key: "score_preservation", label: "3. 対象の楽器の残り具合、音量の大きさ" },
+      { key: "score_overall", label: "4. 総合的な分離品質" }
     ];
 
+    // 指定順：ピアノ → ヴィオラ → ヴァイオリン1 → ヴァイオリン2 → チェロ
     const INSTRUMENTS = [
-      { key: "piano", label: "ピアノ (Piano)" },
-      { key: "violin1", label: "ヴァイオリン1 (Violin 1)" },
-      { key: "violin2", label: "ヴァイオリン2 (Violin 2)" },
-      { key: "viola", label: "ヴィオラ (Viola)" },
-      { key: "cello", label: "チェロ (Cello)" }
+      { key: "piano", label: "ピアノ (Piano)", ref: "audio/ref_piano.wav" },
+      { key: "viola", label: "ヴィオラ (Viola)", ref: "audio/ref_viola.wav" },
+      { key: "violin1", label: "ヴァイオリン1 (Violin 1)", ref: "audio/ref_violin1.wav" },
+      { key: "violin2", label: "ヴァイオリン2 (Violin 2)", ref: "audio/ref_violin2.wav" },
+      { key: "cello", label: "チェロ (Cello)", ref: "audio/ref_cello.wav" }
     ];
 
     const MODELS = [
-      { name: "Demucs", slug: "demucs" },
-      { name: "Conv-TasNet", slug: "convtasnet" },
-      { name: "Mel-Band RoFormer", slug: "melbandroformer" }
+      { key: "demucs", label: "Demucs" },
+      { key: "convtasnet", label: "Conv-TasNet" },
+      { key: "roformer", label: "Mel-Band RoFormer" }
     ];
 
-    const MODES = ["5stem", "2stem"];
+    const SEP_MODES = ["5stem", "2stem"];
 
-    // 実際のファイル命名規則に合わせて buildAudioUrls を調整してください
-    function buildAudioUrls(instKey, mode, modelSlug) {
-      const encodedBase = AUDIO_BASE_DIR.replace(/\/+$/, "");
+    function buildAll30Trials() {
+      const list = [];
+      for (const inst of INSTRUMENTS) {
+        for (const mode of SEP_MODES) {
+          for (const mod of MODELS) {
+            list.push({
+              sampleId: `${mode}_${mod.key}_${inst.key}`,
+              instrument: inst.label,
+              model: mod.label,
+              sepMode: mode,
+              audioUrl: `audio/${mode}_${mod.key}_${inst.key}.wav`,
+              refUrl: inst.ref
+            });
+          }
+        }
+      }
+      return list;
+    }
+
+    function maybeShuffle(array) {
+      if (!SHUFFLE_TRIALS) return [...array];
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function createEmptyScores() {
       return {
-        refUrl: `${encodedBase}/ref_${instKey}.wav`,
-        targetCandidates: [
-          `${encodedBase}/${mode}_${modelSlug}_${instKey}.wav`,
-          `${encodedBase}/${mode}_${instKey}_${modelSlug}.wav`,
-          `${encodedBase}/${instKey}_${mode}_${modelSlug}.wav`
-        ]
+        score_distortion: null,
+        score_interference: null,
+        score_preservation: null,
+        score_overall: null
       };
     }
 
-    const SAMPLES = [];
-    for (const inst of INSTRUMENTS) {
-      for (const mode of MODES) {
-        for (const model of MODELS) {
-          const urls = buildAudioUrls(inst.key, mode, model.slug);
-          SAMPLES.push({
-            id: `${inst.key}_${mode}_${model.slug}`,
-            instrument: inst.label,
-            model: model.name,
-            sep_mode: mode,
-            refUrl: urls.refUrl,
-            targetCandidates: urls.targetCandidates
-          });
-        }
-      }
+    function isTrialComplete(resp) {
+      if (!resp || !resp.scores) return false;
+      return METRICS.every(m => Number.isInteger(resp.scores[m.key]));
     }
 
-    let participantId = "";
-    let deviceType = "headphones";
-    let envType = "quiet_room";
-    let orderList = [];
-    let currentIdx = 0;
-    let ratingsBySampleId = {};
-    let playCounts = {};
-    let refPlayCounts = {};
+    const state = {
+      participantId: "",
+      device: "earphone",
+      env: "quiet",
+      stage: "intro",
+      index: 0,
+      trials: maybeShuffle(buildAll30Trials()),
+      responses: {}
+    };
 
-    const setupCard = document.getElementById("setup-card");
-    const evalCard = document.getElementById("eval-card");
-    const setupStatus = document.getElementById("setup-status");
-    const evalStatus = document.getElementById("eval-status");
-    const refAudio = document.getElementById("ref-audio");
+    const screens = {
+      intro: document.getElementById("screen-intro"),
+      trial: document.getElementById("screen-trial"),
+      done: document.getElementById("screen-done")
+    };
+
     const targetAudio = document.getElementById("target-audio");
-    const refAudioErr = document.getElementById("ref-audio-err");
+    const refAudio = document.getElementById("ref-audio");
     const targetAudioErr = document.getElementById("target-audio-err");
+    const refAudioErr = document.getElementById("ref-audio-err");
+    const refContainer = document.getElementById("ref-container");
 
-    function shuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.add("hidden"));
+      screens[name].classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function setAudioWithFallback(audioEl, errEl, candidates) {
+    function stopAllAudio() {
+      [targetAudio, refAudio].forEach(a => {
+        if (a) { a.pause(); a.currentTime = 0; }
+      });
+    }
+
+    function bindAudioSource(audioEl, errEl, url) {
       errEl.classList.add("hidden");
       errEl.textContent = "";
-
-      const list = Array.isArray(candidates) ? candidates : [candidates];
-      let idx = 0;
-
-      function tryNext() {
-        if (idx >= list.length) {
-          errEl.textContent = `読み込み失敗: ${list.join(" / ")}`;
-          errEl.classList.remove("hidden");
-          return;
-        }
-        const url = encodeURI(list[idx]);
-        idx += 1;
-        audioEl.dataset.candidateIndex = String(idx - 1);
-        audioEl.src = url;
-        audioEl.load();
-      }
-
       audioEl.onerror = () => {
-        tryNext();
+        errEl.textContent = `読み込み失敗: ${url}`;
+        errEl.classList.remove("hidden");
       };
-
-      tryNext();
+      audioEl.src = encodeURI(url);
+      audioEl.load();
     }
 
-    function renderRatingButtons() {
-      document.querySelectorAll(".rating-item").forEach(item => {
-        const metric = item.dataset.metric;
-        const container = item.querySelector(".rating-buttons");
-        container.innerHTML = "";
+    function renderTrial() {
+      const trial = state.trials[state.index];
+      if (!trial) return;
 
-        for (let v = 1; v <= 7; v++) {
-          const id = `${metric}_${v}`;
-          const input = document.createElement("input");
-          input.type = "radio";
-          input.name = metric;
-          input.id = id;
-          input.value = String(v);
+      stopAllAudio();
 
-          const label = document.createElement("label");
-          label.htmlFor = id;
-          label.textContent = String(v);
+      document.getElementById("stage-label").textContent = "主観評価（全30問）";
+      document.getElementById("progress-text").textContent = `${state.index + 1} / ${state.trials.length}`;
+      document.getElementById("progress-fill").style.width = `${((state.index + 1) / state.trials.length) * 100}%`;
 
-          input.addEventListener("change", () => {
-            const sample = orderList[currentIdx];
-            if (!sample) return;
-            ratingsBySampleId[sample.id] = ratingsBySampleId[sample.id] || {};
-            ratingsBySampleId[sample.id][metric] = Number(input.value);
-            saveLocalProgress();
-            updateSubmitButtonState();
-          });
+      document.getElementById("trial-badge").textContent = `問題 ${state.index + 1}`;
+      document.getElementById("trial-title").textContent = `対象楽器：${trial.instrument}`;
+      bindAudioSource(targetAudio, targetAudioErr, trial.audioUrl);
 
-          container.appendChild(input);
-          container.appendChild(label);
-        }
-      });
-    }
-
-    function storageKey() {
-      return `eval_v2_${participantId}`;
-    }
-
-    function saveLocalProgress() {
-      if (!participantId) return;
-      localStorage.setItem(storageKey(), JSON.stringify({
-        participantId,
-        deviceType,
-        envType,
-        orderIds: orderList.map(s => s.id),
-        currentIdx,
-        ratingsBySampleId,
-        playCounts,
-        refPlayCounts
-      }));
-    }
-
-    function loadLocalProgress(pid) {
-      const raw = localStorage.getItem(`eval_v2_${pid}`);
-      if (!raw) return false;
-      try {
-        const saved = JSON.parse(raw);
-        if (!Array.isArray(saved.orderIds) || saved.orderIds.length === 0) return false;
-        const map = new Map(SAMPLES.map(s => [s.id, s]));
-        const restored = saved.orderIds.map(id => map.get(id)).filter(Boolean);
-        if (restored.length !== SAMPLES.length) return false;
-        orderList = restored;
-        currentIdx = Math.min(saved.currentIdx || 0, orderList.length - 1);
-        ratingsBySampleId = saved.ratingsBySampleId || {};
-        playCounts = saved.playCounts || {};
-        refPlayCounts = saved.refPlayCounts || {};
-        return true;
-      } catch {
-        return false;
+      if (SHOW_REFERENCE_AUDIO && trial.refUrl) {
+        refContainer.classList.remove("hidden");
+        bindAudioSource(refAudio, refAudioErr, trial.refUrl);
+      } else {
+        refContainer.classList.add("hidden");
       }
-    }
 
-    function isSampleComplete(sampleId) {
-      const r = ratingsBySampleId[sampleId];
-      if (!r) return false;
-      return METRICS.every(m => Number.isInteger(r[m]) && r[m] >= 1 && r[m] <= 7);
-    }
+      if (!state.responses[trial.sampleId]) {
+        state.responses[trial.sampleId] = {
+          scores: createEmptyScores(),
+          playCount: 0,
+          refPlayCount: 0,
+          timestamp: ""
+        };
+      }
 
-    function updateSubmitButtonState() {
-      const allDone = orderList.every(s => isSampleComplete(s.id));
-      document.getElementById("submit-btn").disabled = !allDone;
-    }
+      const resp = state.responses[trial.sampleId];
+      const container = document.getElementById("metrics-container");
+      container.innerHTML = "";
 
-    function renderCurrentSample() {
-      const sample = orderList[currentIdx];
-      const completedCount = orderList.filter(s => isSampleComplete(s.id)).length;
-
-      document.getElementById("progress-text").textContent =
-        `完了: ${completedCount} / ${orderList.length}（現在 ${currentIdx + 1} 件目）`;
-      document.getElementById("progress-fill").style.width =
-        `${(completedCount / orderList.length) * 100}%`;
-      document.getElementById("sample-meta").textContent =
-        `${sample.instrument} / ${sample.sep_mode} / ${sample.model}`;
-
-      refAudio.pause();
-      targetAudio.pause();
-      setAudioWithFallback(refAudio, refAudioErr, [sample.refUrl]);
-      setAudioWithFallback(targetAudio, targetAudioErr, sample.targetCandidates);
-
-      const saved = ratingsBySampleId[sample.id] || {};
       METRICS.forEach(metric => {
-        const val = saved[metric];
-        document.querySelectorAll(`input[name="${metric}"]`).forEach(input => {
-          input.checked = Number(input.value) === val;
+        const card = document.createElement("div");
+        card.className = "metric-card";
+
+        const title = document.createElement("div");
+        title.className = "metric-title";
+        title.textContent = metric.label;
+
+        const scale = document.createElement("div");
+        scale.className = "metric-scale";
+        scale.innerHTML = "<span>1：非常に悪い</span><span>7：非常に良い</span>";
+
+        const grid = document.createElement("div");
+        grid.className = "score-grid";
+
+        const saved = resp.scores[metric.key];
+        SCORES.forEach(score => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "score-btn" + (saved === score ? " selected" : "");
+          btn.textContent = `${score}点`;
+          btn.addEventListener("click", () => {
+            resp.scores[metric.key] = score;
+            resp.timestamp = new Date().toISOString();
+            renderTrial();
+          });
+          grid.appendChild(btn);
         });
+
+        card.appendChild(title);
+        card.appendChild(scale);
+        card.appendChild(grid);
+        container.appendChild(card);
       });
 
-      document.getElementById("prev-btn").disabled = currentIdx === 0;
-      document.getElementById("next-btn").disabled = currentIdx === orderList.length - 1;
-      updateSubmitButtonState();
-      saveLocalProgress();
+      document.getElementById("btn-prev").disabled = (state.index === 0);
+      document.getElementById("btn-next").disabled = !isTrialComplete(resp);
+      document.getElementById("btn-next").textContent =
+        (state.index === state.trials.length - 1) ? "評価を完了する" : "次へ進む";
     }
+
+    targetAudio.addEventListener("play", () => {
+      if (!refAudio.paused) refAudio.pause();
+      const trial = state.trials[state.index];
+      if (trial && state.responses[trial.sampleId]) {
+        state.responses[trial.sampleId].playCount += 1;
+      }
+    });
+
+    refAudio.addEventListener("play", () => {
+      if (!targetAudio.paused) targetAudio.pause();
+      const trial = state.trials[state.index];
+      if (trial && state.responses[trial.sampleId]) {
+        state.responses[trial.sampleId].refPlayCount += 1;
+      }
+    });
+
+    document.getElementById("btn-start").addEventListener("click", () => {
+      const rawId = document.getElementById("participant-id").value.trim();
+      state.participantId = rawId || "anon_" + Math.random().toString(36).slice(2, 8);
+      state.device = document.getElementById("device-select").value;
+      state.env = document.getElementById("env-select").value;
+
+      state.stage = "trial";
+      state.index = 0;
+      showScreen("trial");
+      renderTrial();
+    });
+
+    document.getElementById("btn-prev").addEventListener("click", () => {
+      if (state.index > 0) {
+        state.index -= 1;
+        renderTrial();
+      }
+    });
+
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (state.index < state.trials.length - 1) {
+        state.index += 1;
+        renderTrial();
+        return;
+      }
+      stopAllAudio();
+      state.stage = "done";
+      showScreen("done");
+    });
 
     function buildRecords() {
-      const now = new Date().toISOString();
-      return orderList.map((sample, idx) => {
-        const r = ratingsBySampleId[sample.id] || {};
-        return {
-          participant_id: participantId,
-          device: deviceType,
-          environment: envType,
-          order: idx + 1,
-          sample_id: sample.id,
-          instrument: sample.instrument,
-          model: sample.model,
-          sep_mode: sample.sep_mode,
-          score_distortion: r.score_distortion ?? "",
-          score_interference: r.score_interference ?? "",
-          score_preservation: r.score_preservation ?? "",
-          score_overall: r.score_overall ?? "",
-          play_count: playCounts[sample.id] || 0,
-          ref_play_count: refPlayCounts[sample.id] || 0,
-          timestamp: now
-        };
-      });
+      return state.trials
+        .filter(t => isTrialComplete(state.responses[t.sampleId]))
+        .map((t, idx) => {
+          const r = state.responses[t.sampleId];
+          return {
+            participant_id: state.participantId,
+            device: state.device,
+            environment: state.env,
+            order: idx + 1,
+            sample_id: t.sampleId,
+            instrument: t.instrument,
+            model: t.model,
+            sep_mode: t.sepMode,
+            score_distortion: r.scores.score_distortion,
+            score_interference: r.scores.score_interference,
+            score_preservation: r.scores.score_preservation,
+            score_overall: r.scores.score_overall,
+            play_count: r.playCount,
+            ref_play_count: r.refPlayCount,
+            timestamp: r.timestamp
+          };
+        });
     }
 
-    function downloadCSV() {
+    document.getElementById("btn-submit").addEventListener("click", async () => {
       const records = buildRecords();
-      const headers = [
-        "participant_id", "device", "environment", "order",
-        "sample_id", "instrument", "model", "sep_mode",
-        "score_distortion", "score_interference", "score_preservation", "score_overall",
-        "play_count", "ref_play_count", "timestamp"
-      ];
-      const escapeCell = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const lines = [
-        headers.join(","),
-        ...records.map(row => headers.map(h => escapeCell(row[h])).join(","))
-      ];
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `evaluation_${participantId || "anonymous"}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+      const statusEl = document.getElementById("submit-status");
 
-    async function submitToGAS() {
-      if (!orderList.every(s => isSampleComplete(s.id))) {
-        evalStatus.className = "status warn";
-        evalStatus.textContent = "未回答の項目があります。全サンプルの4項目を入力してください。";
+      if (!ENDPOINT_URL || ENDPOINT_URL.includes("YOUR_DEPLOYMENT_ID")) {
+        statusEl.style.color = "var(--warn)";
+        statusEl.textContent = "ENDPOINT_URL が未設定です。CSVをダウンロードして控えを保存してください。";
         return;
       }
 
-      const submitBtn = document.getElementById("submit-btn");
-      submitBtn.disabled = true;
-      evalStatus.className = "status";
-      evalStatus.textContent = "送信中...";
+      statusEl.style.color = "var(--text)";
+      statusEl.textContent = "送信中です…";
 
-      const records = buildRecords();
       try {
         await fetch(ENDPOINT_URL, {
           method: "POST",
@@ -569,70 +602,39 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ records })
         });
-        evalStatus.className = "status ok";
-        evalStatus.textContent = "送信が完了しました。ご協力ありがとうございました。";
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = "送信が完了しました！ご協力ありがとうございました。";
       } catch (err) {
-        submitBtn.disabled = false;
-        evalStatus.className = "status err";
-        evalStatus.textContent = `送信に失敗しました: ${err.message}`;
-      }
-    }
-
-    refAudio.addEventListener("play", () => {
-      const sample = orderList[currentIdx];
-      if (!sample) return;
-      refPlayCounts[sample.id] = (refPlayCounts[sample.id] || 0) + 1;
-      saveLocalProgress();
-    });
-
-    targetAudio.addEventListener("play", () => {
-      const sample = orderList[currentIdx];
-      if (!sample) return;
-      playCounts[sample.id] = (playCounts[sample.id] || 0) + 1;
-      saveLocalProgress();
-    });
-
-    document.getElementById("start-btn").addEventListener("click", () => {
-      const pid = document.getElementById("participant-id").value.trim();
-      if (!pid) {
-        setupStatus.className = "status err";
-        setupStatus.textContent = "参加者IDを入力してください。";
-        return;
-      }
-      participantId = pid;
-      deviceType = document.getElementById("device-type").value;
-      envType = document.getElementById("env-type").value;
-
-      if (!loadLocalProgress(participantId)) {
-        orderList = shuffle(SAMPLES);
-        currentIdx = 0;
-        ratingsBySampleId = {};
-        playCounts = {};
-        refPlayCounts = {};
-      }
-
-      renderRatingButtons();
-      setupCard.classList.add("hidden");
-      evalCard.classList.remove("hidden");
-      renderCurrentSample();
-    });
-
-    document.getElementById("prev-btn").addEventListener("click", () => {
-      if (currentIdx > 0) {
-        currentIdx -= 1;
-        renderCurrentSample();
+        statusEl.style.color = "var(--err)";
+        statusEl.textContent = "送信に失敗しました。CSVダウンロードから控えを保存してください。";
       }
     });
 
-    document.getElementById("next-btn").addEventListener("click", () => {
-      if (currentIdx < orderList.length - 1) {
-        currentIdx += 1;
-        renderCurrentSample();
-      }
-    });
+    document.getElementById("btn-download-csv").addEventListener("click", () => {
+      const records = buildRecords();
+      if (records.length === 0) return;
 
-    document.getElementById("submit-btn").addEventListener("click", submitToGAS);
-    document.getElementById("csv-btn").addEventListener("click", downloadCSV);
+      const headers = [
+        "participant_id", "device", "environment", "order",
+        "sample_id", "instrument", "model", "sep_mode",
+        "score_distortion", "score_interference", "score_preservation", "score_overall",
+        "play_count", "ref_play_count", "timestamp"
+      ];
+      const csvRows = [
+        headers.join(","),
+        ...records.map(row =>
+          headers.map(h => `"${String(row[h] ?? "").replace(/"/g, '""')}"`).join(",")
+        )
+      ];
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `score4_30trials_${state.participantId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
   </script>
 </body>
 </html>
